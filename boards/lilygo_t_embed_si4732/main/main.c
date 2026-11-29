@@ -20,7 +20,7 @@ enum {
 };
 
 static const char *TAG = "t_embed_si4732";
-static uint16_t line[170];
+static uint16_t color_lines[3][170];
 
 static void output(gpio_num_t pin, int level) {
     gpio_set_level(pin, level);
@@ -54,12 +54,12 @@ static void check_display(void) {
     ESP_ERROR_CHECK(esp_lcd_panel_init(panel));
     ESP_ERROR_CHECK(esp_lcd_panel_invert_color(panel, true));
     ESP_ERROR_CHECK(esp_lcd_panel_set_gap(panel, 35, 0));
+    const uint16_t colors[] = {0x00f8, 0xe007, 0x1f00};
+    for (int color = 0; color < 3; ++color) {
+        for (int x = 0; x < 170; ++x) color_lines[color][x] = colors[color];
+    }
     for (int y = 0; y < 320; ++y) {
-        const uint16_t colors[] = {0x00f8, 0xe007, 0x1f00};
-        for (int x = 0; x < 170; ++x) {
-            line[x] = colors[y / 107];
-        }
-        ESP_ERROR_CHECK(esp_lcd_panel_draw_bitmap(panel, 0, y, 170, y + 1, line));
+        ESP_ERROR_CHECK(esp_lcd_panel_draw_bitmap(panel, 0, y, 170, y + 1, color_lines[y / 107]));
     }
     ESP_ERROR_CHECK(esp_lcd_panel_disp_on_off(panel, true));
     output(LCD_BL, 1);
@@ -130,6 +130,7 @@ static void check_radio_and_sd(void) {
 }
 
 void app_main(void) {
+    output(46, 1);
     gpio_set_direction(RADIO_GDO0, GPIO_MODE_INPUT);
     output(RADIO_CS, 1);
     output(SD_CS, 1);
