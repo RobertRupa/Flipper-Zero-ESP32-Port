@@ -15,7 +15,7 @@ if("${FLIPPER_BOARD}" STREQUAL "lilygo_t_embed_si4732")
     set(EXTRA_COMPONENT_DIRS "")
     set(COMPONENT_DIRS
         "$ENV{IDF_PATH}/components"
-        "${CMAKE_CURRENT_LIST_DIR}/boards/lilygo_t_embed_si4732/main")
+        "${CMAKE_CURRENT_LIST_DIR}/main")
     set(COMPONENTS main)
     if(NOT DEFINED SDKCONFIG)
         set(SDKCONFIG "${CMAKE_BINARY_DIR}/sdkconfig")

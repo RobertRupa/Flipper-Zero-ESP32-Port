@@ -1,3 +1,13 @@
+if(FLIPPER_BOARD STREQUAL "lilygo_t_embed_si4732")
+    set(target_dir "${CMAKE_CURRENT_LIST_DIR}/../targets/${FLIPPER_BOARD}")
+    idf_component_register(
+        SRCS "app_main_si4732_diagnostics.c" "${target_dir}/target_input.c"
+        INCLUDE_DIRS "${target_dir}"
+        PRIV_INCLUDE_DIRS "../components/furi_hal/boards"
+        PRIV_REQUIRES driver esp_lcd fatfs sdmmc)
+    return()
+endif()
+
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
 get_filename_component(ESP32_DIR "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)

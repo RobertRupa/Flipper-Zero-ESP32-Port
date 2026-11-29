@@ -13,11 +13,8 @@
 #include "freertos/task.h"
 #include "sdmmc_cmd.h"
 
-enum {
-    LCD_CS = 10, LCD_DC = 13, LCD_RESET = 9, LCD_BL = 15,
-    SD_CS = 39, RADIO_CS = 44, RADIO_GDO0 = 43,
-    TUNER_RESET = 16, ENCODER_A = 1, ENCODER_B = 2, ENCODER_BUTTON = 0,
-};
+#include "board_lilygo_t_embed_si4732.h"
+#include "diagnostic_input.h"
 
 static const char *TAG = "t_embed_si4732";
 static uint16_t color_lines[3][170];
@@ -33,7 +30,7 @@ static void delay_ms(unsigned ms) {
 
 static void check_display(void) {
     const spi_bus_config_t bus = {
-        .sclk_io_num = 12, .mosi_io_num = 11, .miso_io_num = -1,
+        .sclk_io_num = LCD_SCK, .mosi_io_num = LCD_MOSI, .miso_io_num = -1,
         .quadwp_io_num = -1, .quadhd_io_num = -1,
     };
     ESP_ERROR_CHECK(spi_bus_initialize(SPI2_HOST, &bus, SPI_DMA_DISABLED));
@@ -79,7 +76,7 @@ static esp_err_t probe_tuner(uint8_t address) {
 static void check_tuner(void) {
     output(TUNER_RESET, 0);
     const i2c_config_t config = {
-        .mode = I2C_MODE_MASTER, .sda_io_num = 18, .scl_io_num = 8,
+        .mode = I2C_MODE_MASTER, .sda_io_num = TUNER_SDA, .scl_io_num = TUNER_SCL,
         .sda_pullup_en = true, .scl_pullup_en = true, .master.clk_speed = 100000,
     };
     ESP_ERROR_CHECK(i2c_param_config(I2C_NUM_0, &config));
@@ -93,7 +90,7 @@ static void check_tuner(void) {
 
 static void check_radio_and_sd(void) {
     const spi_bus_config_t bus = {
-        .sclk_io_num = 40, .mosi_io_num = 41, .miso_io_num = 38,
+        .sclk_io_num = STORAGE_SCK, .mosi_io_num = STORAGE_MOSI, .miso_io_num = STORAGE_MISO,
         .quadwp_io_num = -1, .quadhd_io_num = -1,
     };
     ESP_ERROR_CHECK(spi_bus_initialize(SPI3_HOST, &bus, SPI_DMA_CH_AUTO));
@@ -107,8 +104,8 @@ static void check_radio_and_sd(void) {
         .tx_data = {0xf1, 0},
     };
     gpio_set_level(RADIO_CS, 0);
-    for (unsigned tries = 0; tries < 10 && gpio_get_level(38); ++tries) delay_ms(1);
-    const esp_err_t result = gpio_get_level(38) ? ESP_ERR_TIMEOUT :
+    for (unsigned tries = 0; tries < 10 && gpio_get_level(STORAGE_MISO); ++tries) delay_ms(1);
+    const esp_err_t result = gpio_get_level(STORAGE_MISO) ? ESP_ERR_TIMEOUT :
         spi_device_polling_transmit(radio, &transaction);
     gpio_set_level(RADIO_CS, 1);
     spi_bus_remove_device(radio);
@@ -130,7 +127,7 @@ static void check_radio_and_sd(void) {
 }
 
 void app_main(void) {
-    output(46, 1);
+    output(BOARD_POWER_ENABLE, 1);
     gpio_set_direction(RADIO_GDO0, GPIO_MODE_INPUT);
     output(RADIO_CS, 1);
     output(SD_CS, 1);
@@ -138,15 +135,10 @@ void app_main(void) {
     check_display();
     check_tuner();
     check_radio_and_sd();
-    const gpio_config_t encoder = {
-        .pin_bit_mask = (1ULL << ENCODER_A) | (1ULL << ENCODER_B) | (1ULL << ENCODER_BUTTON),
-        .mode = GPIO_MODE_INPUT, .pull_up_en = GPIO_PULLUP_ENABLE,
-    };
-    ESP_ERROR_CHECK(gpio_config(&encoder));
+    ESP_ERROR_CHECK(diagnostic_input_init());
     int last = -1;
     while (true) {
-        const int state = (gpio_get_level(ENCODER_A) << 2) |
-                          (gpio_get_level(ENCODER_B) << 1) | gpio_get_level(ENCODER_BUTTON);
+        const int state = diagnostic_input_read();
         if (state != last) {
             ESP_LOGI(TAG, "Encoder A:%d B:%d SW:%d", state >> 2, (state >> 1) & 1, state & 1);
             last = state;

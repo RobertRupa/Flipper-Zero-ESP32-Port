@@ -22,4 +22,4 @@ References:
 
 Run `bash build_t_embed_si4732.sh` from the repository root with ESP-IDF installed. The script selects `FLIPPER_BOARD=lilygo_t_embed_si4732` and writes `build_t_embed_si4732/t_embed_si4732_diagnostics.bin` for M5Launcher.
 
-The LCD displays color bars. USB Serial/JTAG logs show encoder states, SI4732 I²C acknowledgement, the CC1101 VERSION register, and microSD mount status. The standalone PlatformIO project remains available for comparison.
+The LCD displays color bars. USB Serial/JTAG logs show encoder states, SI4732 I²C acknowledgement, the CC1101 VERSION register, and microSD mount status.
