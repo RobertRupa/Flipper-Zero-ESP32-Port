@@ -10,26 +10,9 @@ if(NOT DEFINED FLIPPER_BOARD AND DEFINED ENV{FLIPPER_BOARD})
     set(FLIPPER_BOARD "$ENV{FLIPPER_BOARD}")
 endif()
 
-# This board boots the hardware diagnostic application.
-if("${FLIPPER_BOARD}" STREQUAL "lilygo_t_embed_si4732")
-    set(EXTRA_COMPONENT_DIRS "")
-    set(COMPONENT_DIRS
-        "$ENV{IDF_PATH}/components"
-        "${CMAKE_CURRENT_LIST_DIR}/main")
-    set(COMPONENTS main)
-    if(NOT DEFINED SDKCONFIG)
-        set(SDKCONFIG "${CMAKE_BINARY_DIR}/sdkconfig")
-    endif()
-    if(NOT DEFINED SDKCONFIG_DEFAULTS)
-        set(SDKCONFIG_DEFAULTS "sdkconfig.defaults.lilygo_t_embed_si4732")
-    endif()
-    include($ENV{IDF_PATH}/tools/cmake/project.cmake)
-    project(t_embed_si4732_diagnostics)
-    return()
-endif()
-
 if(("${FLIPPER_BOARD}" STREQUAL "paradoxt" OR
-    "${FLIPPER_BOARD}" STREQUAL "lilygo_t_embed_cc1101") AND
+    "${FLIPPER_BOARD}" STREQUAL "lilygo_t_embed_cc1101" OR
+    "${FLIPPER_BOARD}" STREQUAL "lilygo_t_embed_si4732") AND
    EXISTS "${CMAKE_SOURCE_DIR}/sdkconfig.defaults.${FLIPPER_BOARD}")
         if(DEFINED SDKCONFIG AND NOT "${SDKCONFIG}" STREQUAL "")
             get_filename_component(_requested_sdkconfig "${SDKCONFIG}" ABSOLUTE

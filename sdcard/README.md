@@ -11,6 +11,7 @@ This directory is a partial overlay of SD card files to add or replace; it is no
 | `apps/GPIO/` | `/apps/GPIO/` | BW16 R4TKN, BW16 I2C, and I2C Tools CLI FAPs. |
 | `apps/GPIO/esp32/` | `/apps/GPIO/esp32/` | ESP32 WiFi Marauder companion FAP. |
 | `apps/Infrared/` | `/apps/Infrared/` | FlipIRFreq FAP. |
+| `apps/Media/mp3_player.fap` | `/apps/Media/mp3_player.fap` | MP3 player for tracks in `/apps_assets/fmtx/`. |
 | `apps/SubGhz/` | `/apps/SubGhz/` | FMTX, ProtoPirate, POCSAG Pager, Spectrum Analyzer, and Sub-GHz Raw Edit FAPs. |
 | `apps/USB/` | `/apps/USB/` | Mouse Click Recorder and PC Monitor USB FAPs. |
 | `apps_assets/fmtx/` | `/apps_assets/fmtx/` | MP3 tracks required by the FMTX FAP. |
@@ -30,6 +31,7 @@ The `.fap` files under `apps/` are prebuilt artifacts for external apps added or
 ### App-specific SD card updates
 
 - **FMTX:** Keep the MP3 files in `apps_assets/fmtx/`; the FAP reads its tracks from `/ext/apps_assets/fmtx/`. Without these files, the FAP has no bundled tracks to play.
+- **MP3 Player:** The standalone player also reads `/ext/apps_assets/fmtx/` and plays those tracks through the T-Embed speaker. Build its FAP from `applications_user/mp3_player/` and place it under `apps/Media/`.
 - **ProtoPirate:** Replace the older `apps/SubGhz/proto_pirate.fap` with the updated FAP in this repository and copy all of `apps_assets/proto_pirate/`. In your input testing, the older FAP opened but its controls did not work correctly; this updated FAP contains the input adaptation. Keep its asset directory together with it.
 - **JavaScript BadUSB:** Remove the old `/ext/apps_data/js_app/plugins/js_badusb.fal` and copy the updated file from `apps_data/js_app/plugins/js_badusb.fal`. Its JavaScript functionality is unchanged; the adjustment is for compatibility with the USB FAP. No other JS plugin files need to be changed.
 

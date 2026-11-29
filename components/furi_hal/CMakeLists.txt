@@ -3,6 +3,7 @@
 #   waveshare_c6_1.9        - Waveshare ESP32-C6-LCD-1.9 (default, touch input)
 #   waveshare_c6_1.47       - Waveshare ESP32-C6-LCD-1.47 (touch input + IMU)
 #   lilygo_t_embed_cc1101   - LilyGo T-Embed CC1101 (ESP32-S3, encoder input, CC1101/NFC/IR)
+#   lilygo_t_embed_si4732   - LilyGo T-Embed SI4732 (ESP32-S3, encoder input, external CC1101)
 #   DIY                     - Custom ESP32-S3 build, push-button input, pins set in Pinout.txt
 #   paradoxt                - Paradoxt (ESP32-S3, 6-button D-pad, CC1101/NRF24/NFC/IR, BQ25896)
 if(NOT DEFINED FLIPPER_BOARD)
@@ -61,6 +62,7 @@ set(FURI_HAL_SRCS
     "furi_hal_light.c"
     "furi_hal_vibro.c"
     "furi_hal_speaker.c"
+    "furi_hal_microphone.c"
     "furi_hal_spi_bus.c"
     "furi_hal_spi.c"
     "furi_hal_subghz.c"
@@ -143,6 +145,13 @@ idf_component_register(
 target_compile_definitions(${COMPONENT_LIB} PUBLIC
     BOARD_INCLUDE="board_${FLIPPER_BOARD}.h"
 )
+
+if(FLIPPER_C6_NO_RADIO_UART0)
+    if(NOT FLIPPER_BOARD STREQUAL "waveshare_c6_1.9")
+        message(FATAL_ERROR "FLIPPER_C6_NO_RADIO_UART0 is only supported on waveshare_c6_1.9")
+    endif()
+    target_compile_definitions(${COMPONENT_LIB} PUBLIC BOARD_C6_NO_RADIO_UART0=1)
+endif()
 
 target_compile_options(${COMPONENT_LIB} PRIVATE
     -Wno-error=implicit-function-declaration

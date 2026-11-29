@@ -97,8 +97,12 @@ _boards_with_u2f = {
     "paradoxt",
     "thormini",
 }
-_boards_without_nfc = {"waveshare_c6", "waveshare_c6_1.9", "waveshare_c6_1.47"}
-_boards_without_ir = {"waveshare_c6", "waveshare_c6_1.9", "waveshare_c6_1.47"}
+_boards_without_nfc = {
+    "waveshare_c6", "waveshare_c6_1.9", "waveshare_c6_1.47", "lilygo_t_embed_si4732"
+}
+_boards_without_ir = {
+    "waveshare_c6", "waveshare_c6_1.9", "waveshare_c6_1.47", "lilygo_t_embed_si4732"
+}
 
 # Wolf3D shares Doom's requirements (PSRAM, ST7789 320xN, I2S speaker).
 # Doom läuft ebenfalls nur auf T-Embed (PSRAM + 16 MB Flash) — wird aber als
@@ -117,7 +121,9 @@ _boards_without_subghz = {"waveshare_c6_1.47"}
 
 # NRF24 plugs into the LORA slot (T-Embed CC1101). Boards without the slot
 # don't have the required pin defines.
-_boards_without_nrf24 = {"waveshare_c6", "waveshare_c6_1.9", "waveshare_c6_1.47"}
+_boards_without_nrf24 = {
+    "waveshare_c6", "waveshare_c6_1.9", "waveshare_c6_1.47", "lilygo_t_embed_si4732"
+}
 
 if _board in _boards_without_ir:
     APPS = [a for a in APPS if a not in ("infrared", "js_infrared")]
@@ -126,7 +132,9 @@ if _board in _boards_without_ir:
 # any board. Non-S3 boards keep their 5V switch in Infrared -> GPIO Settings
 # (see INFRARED_HAS_5V_SETTINGS in applications/main/infrared/infrared_app_i.h).
 
-if _board in _boards_without_subghz:
+if _board in _boards_without_subghz or (
+    _board == "waveshare_c6_1.9" and os.environ.get("FLIPPER_C6_NO_RADIO_UART0") == "1"
+):
     APPS = [a for a in APPS if a not in ("subghz", "cli_subghz", "subghz_load_dangerous_settings", "js_subghz")]
 
 if _board in _boards_without_nrf24:

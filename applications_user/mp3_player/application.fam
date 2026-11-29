@@ -1,0 +1,10 @@
+App(
+    appid="mp3_player",
+    name="MP3 Player",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="mp3_player_app",
+    requires=["gui", "storage"],
+    stack_size=8 * 1024,
+    fap_category="Media",
+    fap_description="Play MP3 tracks from the FMTX assets folder.",
+)

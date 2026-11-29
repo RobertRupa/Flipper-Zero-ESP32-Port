@@ -61,11 +61,21 @@
 #define BOARD_TOUCH_I2C_TIMEOUT 1000    /* ticks */
 
 /* ---- SubGHz / CC1101 (external, active pin mapping) ---- */
+#if defined(BOARD_C6_NO_RADIO_UART0)
+#define BOARD_PIN_CC1101_SCK    UINT16_MAX
+#define BOARD_PIN_CC1101_CSN    UINT16_MAX
+#define BOARD_PIN_CC1101_MISO   UINT16_MAX
+#define BOARD_PIN_CC1101_MOSI   UINT16_MAX
+#define BOARD_PIN_CC1101_GDO0   UINT16_MAX
+#define BOARD_HAS_SUBGHZ        0
+#else
 #define BOARD_PIN_CC1101_SCK    2
 #define BOARD_PIN_CC1101_CSN    1
 #define BOARD_PIN_CC1101_MISO   17
 #define BOARD_PIN_CC1101_MOSI   3
 #define BOARD_PIN_CC1101_GDO0   23
+#define BOARD_HAS_SUBGHZ        1   /* External CC1101 possible but not built-in */
+#endif
 
 /* ---- Features ---- */
 #define BOARD_HAS_TOUCH         1
@@ -78,7 +88,6 @@
 #define BOARD_HAS_IBUTTON       0
 #define BOARD_HAS_RFID          0
 #define BOARD_HAS_NFC           0
-#define BOARD_HAS_SUBGHZ        1   /* External CC1101 possible but not built-in */
 #define BOARD_HAS_USB_UART_BRIDGE 0
 #define BOARD_USB_UART_RTS_GPIO -1
 #define BOARD_USB_UART_DTR_GPIO -1

@@ -10,9 +10,12 @@ BUILD_ONLY=0
 EXPORT_SCRIPT="${ESP_IDF_EXPORT_SCRIPT:-${HOME}/esp/esp-idf/export.sh}"
 
 BOARD="waveshare_c6_1.9"
+export FLIPPER_BOARD="${BOARD}"
 # This is the established build dir for the 1.9 board (also used by build.sh).
 BUILD_DIR="build_waveshare_c6"
 IDF_TARGET="esp32c6"
+NO_RADIO_UART0=0
+CMAKE_OPTIONS=(-DFLIPPER_C6_NO_RADIO_UART0=OFF)
 
 # The generic sdkconfig.defaults is already tailored to the 1.9 board (8MB
 # flash, partitions_singleapp_large.csv), so unlike the 1.47 there is no
@@ -54,7 +57,7 @@ detect_usbmodem_port() {
 
 usage() {
     cat <<EOF
-Usage: $(basename "$0") [--port <device>] [--monitor] [--build-only]
+Usage: $(basename "$0") [--port <device>] [--monitor] [--build-only] [--no-radio-uart0]
 
 Builds and flashes this ESP32 Flipper Zero port for the Waveshare
 ESP32-C6-LCD-1.9 board (single-app, 8MB flash, no multi-boot).
@@ -63,6 +66,7 @@ Options:
   --port <device>  Serial device to flash. Default: auto-detect /dev/cu.usbmodem* (macOS) or /dev/ttyACM*/ttyUSB* (Linux)
   --monitor        Open idf.py monitor after flashing
   --build-only     Build, skip flashing
+  --no-radio-uart0 Disable CC1101 and route UART0 console to GPIO16/17
 
 Environment:
   ESPPORT                  Overrides the auto-detected serial device
@@ -89,6 +93,10 @@ while [[ $# -gt 0 ]]; do
             BUILD_ONLY=1
             shift
             ;;
+        --no-radio-uart0)
+            NO_RADIO_UART0=1
+            shift
+            ;;
         --help|-h)
             usage
             exit 0
@@ -100,6 +108,14 @@ while [[ $# -gt 0 ]]; do
             ;;
     esac
 done
+
+if [[ "${NO_RADIO_UART0}" -eq 1 ]]; then
+    BUILD_DIR="build_waveshare_c6_no_radio_uart0"
+    SDKCONFIG="${BUILD_DIR}/sdkconfig"
+    SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.waveshare_c6_1.9_uart0"
+    CMAKE_OPTIONS=(-DFLIPPER_C6_NO_RADIO_UART0=ON)
+fi
+export FLIPPER_C6_NO_RADIO_UART0="${NO_RADIO_UART0}"
 
 if [[ -z "${PORT}" && "${BUILD_ONLY}" -eq 0 ]]; then
     PORT="$(detect_usbmodem_port)"
@@ -160,6 +176,7 @@ fi
 if [[ "${NEED_SET_TARGET}" -eq 1 ]]; then
     echo "Setting IDF target to ${IDF_TARGET}..."
     idf.py -B "${BUILD_DIR}" \
+        "${CMAKE_OPTIONS[@]}" \
         -DSDKCONFIG="${SDKCONFIG}" \
         -DSDKCONFIG_DEFAULTS="${SDKCONFIG_DEFAULTS}" \
         set-target "${IDF_TARGET}"
@@ -167,6 +184,7 @@ fi
 
 if [[ "${BUILD_ONLY}" -eq 1 ]]; then
     idf.py -B "${BUILD_DIR}" \
+        "${CMAKE_OPTIONS[@]}" \
         -DFLIPPER_BOARD="${BOARD}" \
         -DSDKCONFIG="${SDKCONFIG}" \
         -DSDKCONFIG_DEFAULTS="${SDKCONFIG_DEFAULTS}" \
@@ -177,6 +195,7 @@ if [[ "${BUILD_ONLY}" -eq 1 ]]; then
 fi
 
 idf.py -B "${BUILD_DIR}" \
+    "${CMAKE_OPTIONS[@]}" \
     -DFLIPPER_BOARD="${BOARD}" \
     -DSDKCONFIG="${SDKCONFIG}" \
     -DSDKCONFIG_DEFAULTS="${SDKCONFIG_DEFAULTS}" \

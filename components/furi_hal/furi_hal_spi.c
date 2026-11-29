@@ -34,7 +34,11 @@ FuriHalSpiBus furi_hal_spi_bus_external = {
 };
 
 FuriHalSpiBus furi_hal_spi_bus_subghz = {
-#if BOARD_CC1101_SPI_SHARED
+#if defined(BOARD_SUBGHZ_SPI_HOST)
+    /* Board-selected hardware host (can be shared with SD on another SPI host). */
+    .host_id = BOARD_SUBGHZ_SPI_HOST,
+    .bitbang = false,
+#elif BOARD_CC1101_SPI_SHARED
     /* T-Embed: CC1101 shares SPI2_HOST with LCD+SD, CS-muxed */
     .host_id = SPI2_HOST,
     .bitbang = false,

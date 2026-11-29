@@ -1,0 +1,5 @@
+# Console on ESP32-C6 UART0 default pins (GPIO16 TX, GPIO17 RX).
+# This profile is only used when the external CC1101 radio is disabled.
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=115200

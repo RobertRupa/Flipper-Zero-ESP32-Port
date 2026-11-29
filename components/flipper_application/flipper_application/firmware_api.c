@@ -93,6 +93,7 @@
 #include <furi_hal_crypto.h>
 #include <furi_hal_spi_bus.h>
 #include <furi_hal_speaker.h>
+#include <furi_hal_microphone.h>
 #include <furi_hal_display.h>
 #include <furi_hal_bt.h>
 #include <locale/locale.h>
@@ -762,6 +763,7 @@ static const struct sym_entry firmware_api_table[] = {
     { .hash = 0x60c1c2ee, .address = (uint32_t)storage_file_close }, /* storage_file_close */
     { .hash = 0x611d38e0, .address = (uint32_t)text_input_set_minimum_length }, /* text_input_set_minimum_length */
     { .hash = 0x613f9d29, .address = (uint32_t)subghz_protocol_blocks_reverse_key }, /* subghz_protocol_blocks_reverse_key */
+    { .hash = 0x622ed371, .address = (uint32_t)furi_hal_microphone_is_ready }, /* furi_hal_microphone_is_ready */
     { .hash = 0x622edde3, .address = (uint32_t)storage_file_write }, /* storage_file_write */
     { .hash = 0x628361f7, .address = (uint32_t)bit_lib_bytes_to_num_be }, /* bit_lib_bytes_to_num_be */
     { .hash = 0x62836341, .address = (uint32_t)bit_lib_bytes_to_num_le }, /* bit_lib_bytes_to_num_le */
@@ -773,6 +775,7 @@ static const struct sym_entry firmware_api_table[] = {
     { .hash = 0x64bae9df, .address = (uint32_t)nfc_device_set_loading_callback }, /* nfc_device_set_loading_callback */
     { .hash = 0x64ec0f08, .address = (uint32_t)path_extract_extension }, /* path_extract_extension */
     { .hash = 0x64f8327f, .address = (uint32_t)flipper_format_file_open_always }, /* flipper_format_file_open_always */
+    { .hash = 0x653c7a3e, .address = (uint32_t)furi_hal_microphone_deinit }, /* furi_hal_microphone_deinit */
     { .hash = 0x653ccd66, .address = (uint32_t)flipper_format_file_open_append }, /* flipper_format_file_open_append */
     { .hash = 0x65cfd524, .address = (uint32_t)esp_wifi_disconnect }, /* esp_wifi_disconnect */
     { .hash = 0x65ee1254, .address = (uint32_t)furi_hal_infrared_is_available }, /* furi_hal_infrared_is_available */
@@ -1020,6 +1023,9 @@ static const struct sym_entry firmware_api_table[] = {
     { .hash = 0x99f4ff3a, .address = (uint32_t)esp_timer_get_time }, /* esp_timer_get_time */
     { .hash = 0x9a02017a, .address = (uint32_t)bit_buffer_append_bytes }, /* bit_buffer_append_bytes */
     { .hash = 0x9a9a8b99, .address = (uint32_t)infrared_send }, /* infrared_send */
+    { .hash = 0x9b054c35, .address = (uint32_t)furi_hal_microphone_init }, /* furi_hal_microphone_init */
+    { .hash = 0x9b0a143d, .address = (uint32_t)furi_hal_microphone_read }, /* furi_hal_microphone_read */
+    { .hash = 0x9b0ae247, .address = (uint32_t)furi_hal_microphone_stop }, /* furi_hal_microphone_stop */
     { .hash = 0x9bc31804, .address = (uint32_t)esp_wifi_connect }, /* esp_wifi_connect */
     { .hash = 0x9bc4b4b9, .address = (uint32_t)stream_rewind }, /* stream_rewind */
     { .hash = 0x9bf1c7e6, .address = (uint32_t)furi_hal_bw16_i2c_read }, /* furi_hal_bw16_i2c_read */
@@ -1496,6 +1502,7 @@ static const struct sym_entry firmware_api_table[] = {
     { .hash = 0xfbfdcf2a, .address = (uint32_t)furi_hal_power_enable_otg }, /* furi_hal_power_enable_otg */
     { .hash = 0xfc04d968, .address = (uint32_t)i2c_param_config }, /* i2c_param_config */
     { .hash = 0xfc57fc44, .address = (uint32_t)furi_hal_usb_composite_is_installed }, /* furi_hal_usb_composite_is_installed */
+    { .hash = 0xfc66f04f, .address = (uint32_t)furi_hal_microphone_start }, /* furi_hal_microphone_start */
     { .hash = 0xfc6ad6de, .address = (uint32_t)flipper_format_read_uint32 }, /* flipper_format_read_uint32 */
     { .hash = 0xfc92a70e, .address = (uint32_t)esp_wifi_set_promiscuous }, /* esp_wifi_set_promiscuous */
     { .hash = 0xfce657cc, .address = (uint32_t)path_extract_filename }, /* path_extract_filename */

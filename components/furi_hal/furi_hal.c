@@ -226,7 +226,7 @@ void furi_hal_init_early(void) {
 #endif
 
 #ifdef BOARD_PIN_PWR_EN
-    /* Power-enable must be set early — powers CC1101, BQ27220 fuel gauge, WS2812 */
+    /* Power-enable must be set early — powers board peripherals including audio codecs. */
     static const GpioPin pwr_en = {.port = NULL, .pin = BOARD_PIN_PWR_EN};
     furi_hal_gpio_init_simple(&pwr_en, GpioModeOutputPushPull);
     furi_hal_gpio_write(&pwr_en, true);
@@ -303,11 +303,14 @@ void furi_hal_init(void) {
         ESP_LOGW(TAG, "Early SD initialization failed; storage will retry");
     }
 #endif
+#if BOARD_HAS_SUBGHZ
     furi_hal_subghz_init();
+#endif
     furi_hal_usb_init();
     furi_hal_light_init();
     furi_hal_display_init();
     furi_hal_speaker_init();
+    furi_hal_microphone_init();
     furi_hal_nfc_init();
     ESP_LOGI(TAG, "Init complete");
 

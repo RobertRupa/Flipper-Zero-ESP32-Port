@@ -182,8 +182,7 @@ void furi_hal_speaker_init(void) {
     furi_assert(speaker_mutex == NULL);
     speaker_mutex = furi_mutex_alloc(FuriMutexTypeNormal);
 
-    /* Release pin 40 from LCD RST usage — the display driver only pulses it
-     * during init and does not need it afterwards. */
+    /* Reset the word-select pin before assigning it to the I2S peripheral. */
     gpio_reset_pin((gpio_num_t)BOARD_PIN_SPEAKER_WCLK);
 
     /* Configure I2S standard mode */
