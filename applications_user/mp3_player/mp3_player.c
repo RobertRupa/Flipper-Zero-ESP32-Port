@@ -22,7 +22,7 @@
 #define MP3_READ_BUFFER_SIZE      8192
 #define MP3_OUTPUT_RATE           44100U
 #define MP3_OUTPUT_BUFFER_SAMPLES 512
-#define MP3_THREAD_STACK_SIZE     (24U * 1024U)
+#define MP3_THREAD_STACK_SIZE     (48U * 1024U)
 
 typedef enum {
     Mp3PlayerStatusStopped,
@@ -106,8 +106,8 @@ static void mp3_player_load_tracks(Mp3PlayerApp* app) {
             app->tracks[app->track_count][MP3_TRACK_NAME_SIZE - 1] = '\0';
             ++app->track_count;
         }
-        storage_dir_close(directory);
     }
+    storage_dir_close(directory);
     storage_file_free(directory);
     mp3_player_sort_tracks(app);
 }
@@ -151,7 +151,7 @@ static void mp3_player_draw(Canvas* canvas, void* context) {
             (unsigned)app->track_count,
             app->tracks[app->selected_track]);
         canvas_draw_str(canvas, 0, 25, line);
-        snprintf(line, sizeof(line), "%s  Vol:%u%%", status, app->volume);
+        snprintf(line, sizeof(line), "%s  Vol:%u%%", status, (unsigned)app->volume);
         canvas_draw_str(canvas, 0, 39, line);
     }
 
@@ -269,8 +269,8 @@ static int32_t mp3_player_playback_thread(void* context) {
     File* file = storage_file_alloc(app->storage);
     uint8_t* input = malloc(MP3_READ_BUFFER_SIZE);
     mp3d_sample_t* pcm = malloc(MINIMP3_MAX_SAMPLES_PER_FRAME * sizeof(mp3d_sample_t));
-    mp3dec_t decoder;
-    Mp3PlayerResampler resampler = {0};
+    mp3dec_t* decoder = malloc(sizeof(*decoder));
+    Mp3PlayerResampler* resampler = calloc(1, sizeof(*resampler));
     size_t offset = 0;
     size_t buffered = 0;
     size_t skipped = 0;
@@ -279,7 +279,7 @@ static int32_t mp3_player_playback_thread(void* context) {
     bool speaker_owned = false;
     bool success = false;
 
-    if(!file || !input || !pcm) {
+    if(!file || !input || !pcm || !decoder || !resampler) {
         FURI_LOG_E(TAG, "Could not allocate playback buffers");
         goto done;
     }
@@ -298,7 +298,7 @@ static int32_t mp3_player_playback_thread(void* context) {
         goto done;
     }
 
-    mp3dec_init(&decoder);
+    mp3dec_init(decoder);
     while(!app->stop_requested) {
         while(app->paused && !app->stop_requested) furi_delay_ms(10);
         if(app->stop_requested) break;
@@ -320,7 +320,7 @@ static int32_t mp3_player_playback_thread(void* context) {
         if(buffered == 0) break;
 
         mp3dec_frame_info_t info = {0};
-        const int samples = mp3dec_decode_frame(&decoder, input + offset, buffered, pcm, &info);
+        const int samples = mp3dec_decode_frame(decoder, input + offset, buffered, pcm, &info);
         if(samples > 0) {
             if(info.frame_bytes <= 0 || (size_t)info.frame_bytes > buffered ||
                info.frame_offset < 0 || info.frame_offset > info.frame_bytes || info.hz <= 0 ||
@@ -334,7 +334,7 @@ static int32_t mp3_player_playback_thread(void* context) {
                 if(info.channels == 2) {
                     mono = ((int32_t)pcm[i * 2] + (int32_t)pcm[i * 2 + 1]) / 2;
                 }
-                if(!mp3_player_resample(app, &resampler, (int16_t)mono, (uint32_t)info.hz)) {
+                if(!mp3_player_resample(app, resampler, (int16_t)mono, (uint32_t)info.hz)) {
                     if(!app->stop_requested) FURI_LOG_E(TAG, "PCM output failed");
                     goto done;
                 }
@@ -359,14 +359,14 @@ static int32_t mp3_player_playback_thread(void* context) {
     }
 
     if(!app->stop_requested && decoded_frames != 0) {
-        if(resampler.filled != 0) {
+        if(resampler->filled != 0) {
             if(!mp3_player_emit_sample(
                    app,
-                   &resampler,
-                   (int16_t)(resampler.sum / (int32_t)resampler.filled)))
+                   resampler,
+                   (int16_t)(resampler->sum / (int32_t)resampler->filled)))
                 goto done;
         }
-        if(!mp3_player_flush_output(app, &resampler)) {
+        if(!mp3_player_flush_output(app, resampler)) {
             FURI_LOG_E(TAG, "PCM output failed at end of track");
             goto done;
         }
@@ -379,15 +379,21 @@ done:
         storage_file_free(file);
     }
     free(pcm);
+    free(decoder);
+    free(resampler);
     free(input);
     if(speaker_owned) {
         furi_hal_speaker_stop();
         furi_hal_speaker_release();
     }
 
-    app->playback_status = app->stop_requested ? Mp3PlayerStatusStopped :
-                           success                  ? Mp3PlayerStatusFinished :
-                                                      Mp3PlayerStatusError;
+    if(app->stop_requested) {
+        app->playback_status = Mp3PlayerStatusStopped;
+    } else if(success) {
+        app->playback_status = Mp3PlayerStatusFinished;
+    } else {
+        app->playback_status = Mp3PlayerStatusError;
+    }
     app->playback_active = false;
     mp3_player_send_finished(app, generation);
     return 0;
