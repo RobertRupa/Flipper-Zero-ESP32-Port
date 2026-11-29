@@ -1,6 +1,6 @@
 # LilyGO T-Embed SI4732 hardware profile
 
-This profile describes the original T-Embed with the SI4732 daughterboard and a separately wired CC1101. The table records hardware assignments for a future firmware target.
+This profile describes the original T-Embed with the SI4732 daughterboard and a separately wired CC1101. The native ESP-IDF target boots diagnostics and uses the following pin assignments.
 
 | Device | Signal assignments |
 | --- | --- |
@@ -17,3 +17,9 @@ References:
 - [LilyGO baseboard schematic](https://github.com/Xinyuan-LilyGO/T-Embed/blob/main/schematic/schematic.pdf)
 - [LilyGO SI4732 daughterboard schematic](https://github.com/Xinyuan-LilyGO/T-Embed/blob/main/schematic/T-Embed-SI4732.pdf)
 - [ATS Mini display setup](https://github.com/esp32-si4732/ats-mini/blob/main/ats-mini/tft_setup.h)
+
+## Build
+
+Run `bash build_t_embed_si4732.sh` from the repository root with ESP-IDF installed. The script selects `FLIPPER_BOARD=lilygo_t_embed_si4732` and writes `build_t_embed_si4732/t_embed_si4732_diagnostics.bin` for M5Launcher.
+
+The LCD displays color bars. USB Serial/JTAG logs show encoder states, SI4732 I²C acknowledgement, the CC1101 VERSION register, and microSD mount status. The standalone PlatformIO project remains available for comparison.
