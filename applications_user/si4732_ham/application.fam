@@ -1,0 +1,16 @@
+App(
+    appid="si4732_ham",
+    name="SI4732 HAM Receiver",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="si4732_radio_app",
+    requires=["gui"],
+    stack_size=16 * 1024,
+    fap_category="Radio",
+    fap_description="AM and SSB shortwave receiver for the LilyGo T-Embed SI4732.",
+    sources=[
+        "../si4732_common/si4732_app.c",
+        "../si4732_common/si4732_radio.c",
+        "../si4732_common/si4732_patch.c",
+    ],
+    cdefines=["SI4732_START_FM=0"],
+)

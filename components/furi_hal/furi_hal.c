@@ -206,7 +206,10 @@ void furi_hal_init_early(void) {
      * need not reset the peripherals: keep them deselected before power-up
      * and before any SPI clock, including the CC1101 probe. */
     const GpioPin* shared_selects[] = {
-        &gpio_sdcard_cs, &gpio_lcd_cs, &gpio_ext_pa4, &gpio_nrf24_cs,
+        &gpio_sdcard_cs, &gpio_lcd_cs, &gpio_ext_pa4,
+#ifdef BOARD_PIN_NRF24_CSN
+        &gpio_nrf24_cs,
+#endif
 #ifdef BOARD_PIN_NFC_CS
         &gpio_nfc_cs,
 #endif
@@ -215,9 +218,11 @@ void furi_hal_init_early(void) {
         furi_hal_gpio_write(shared_selects[i], true);
         furi_hal_gpio_init_simple(shared_selects[i], GpioModeOutputPushPull);
     }
+#ifdef BOARD_PIN_NRF24_CE
     static const GpioPin nrf24_ce_idle = {.port = NULL, .pin = BOARD_PIN_NRF24_CE};
     furi_hal_gpio_write(&nrf24_ce_idle, false);
     furi_hal_gpio_init_simple(&nrf24_ce_idle, GpioModeOutputPushPull);
+#endif
 #endif
 #ifdef BOARD_HAS_M5PM1
     /* M5Stick S3: bring up the M5PM1 PMIC (enables the LCD power rail) before

@@ -22,6 +22,7 @@ Join the [Flipper Zero meets ESP32 - Discord](https://discord.gg/5DnAqFXaBC) for
 | Board | MCU | Display | Input | SubGHz | NFC | IR | SD Card |
 |---|---|---|---|---|---|---|---|
 | **LilyGo T-Embed CC1101** | ESP32-S3 (Xtensa LX7) | ST7789 320×170 | Rotary encoder + button | CC1101 | PN532 (I2C) | RMT TX + RX | SPI |
+| **LilyGo T-Embed SI4732** | ESP32-S3 (Xtensa LX7) | ST7789 320×170 | Rotary encoder + button | CC1101 (external) | — | — | SPI |
 | **Paradoxt** | ESP32-S3 N16R8 (Xtensa LX7) | ST7789 320×170 | 6 buttons (4-way D-pad + OK + Back) | CC1101 + NRF24 | PN532 (I2C) | RMT TX + RX | SPI |
 | **Waveshare ESP32-C6-LCD-1.9** | ESP32-C6 (RISC-V) | ST7789V2 320×172 | CST816S touch | — | — | — | SPI |
 | **Waveshare ESP32-C6-LCD-1.47** ⚠️ | ESP32-C6 (RISC-V) | JD9853 320×172 | AXS5106L touch | — | — | — | SPI |
@@ -81,6 +82,12 @@ External CC1101 receiver/transmitter for 433–868 MHz signals.
 - **More protocols** — added KeeLoq variants (ERREKA, PUJOL, AERF, SIMPLE_JCM), Agilize Key Pro and Holtek HT6P20B
 - **TPMS decoding** — tire-pressure sensors: Schrader GG4, Citroën, Ford, Renault, Toyota (PMV107J) and a generic decoder; dedicated info view with editable sensor data
 - **Limitation:** AES-encrypted manufacturer keystores (`keeloq_mfcodes`, `nice_flor_s`, `alutech_at_4n`) are not decryptable on this port — only the plain-text `keeloq_mfcodes_user` works for Keeloq decoding.
+
+#### Broadcast Radio (SI4732)
+For the LilyGo T-Embed SI4732, the SD card includes two radio FAPs:
+- **SI4732 FM Radio** — manual FM tuning in 100 kHz steps with mute.
+- **SI4732 HAM Receiver** — AM/shortwave reception in 1 kHz steps with LSB and USB SSB modes.
+- The SI4732 does not provide raw IQ samples, so these apps do not implement true SDR.
 
 #### Sub-GHz Remote
 Multi-button remote layouts that batch saved `.sub` files. Map Up/Down/Left/Right/OK to individual transmit signals; switch between persistent remote profiles.

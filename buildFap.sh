@@ -69,9 +69,10 @@ FAP_FILENAME="${APP_ID}.fap"
 [ -n "$FAP_STACK_OVERRIDE" ] && APP_STACK="$FAP_STACK_OVERRIDE"
 
 # ── Target definitions ──────────────────────────────────────────────
-#           BOARD_NAME              IDF_TARGET  TOOLCHAIN_PREFIX        BUILD_DIR
+#           BOARD_NAME              IDF_TARGET  TOOLCHAIN_PREFIX        BUILD_DIR                         BOARD_HEADER
 TARGETS=(
-    "lilygo_t_embed_cc1101      esp32s3     xtensa-esp32s3-elf      build_t_embed"
+    "lilygo_t_embed_cc1101      esp32s3     xtensa-esp32s3-elf      build_t_embed                     board_lilygo_t_embed_cc1101.h"
+    "lilygo_t_embed_si4732      esp32s3     xtensa-esp32s3-elf      build_t_embed_si4732_firmware    board_lilygo_t_embed_si4732.h"
 #    "waveshare_c6_1.9           esp32c6     riscv32-esp-elf         build_waveshare_c6"
 )
 
@@ -234,6 +235,7 @@ build_for_target() {
     local IDF_TARGET="$2"
     local TOOLCHAIN="$3"
     local FW_BUILD_DIR="${FAP_FW_BUILD_DIR:-$4}"
+    local BOARD_HEADER="$5"
 
     local CC="${TOOLCHAIN}-gcc"
     local CXX="${TOOLCHAIN}-g++"
@@ -305,7 +307,7 @@ build_for_target() {
             -I"$IDF/esp_rom/esp32s3/include/esp32s3"
             -I"$IDF/esp_rom/esp32s3"
         )
-        TARGET_CFLAGS+=(-DBOARD_INCLUDE=\"board_lilygo_t_embed_cc1101.h\")
+        TARGET_CFLAGS+=(-DBOARD_INCLUDE=\"${BOARD_HEADER}\")
     elif [ "$IDF_TARGET" = "esp32c6" ]; then
         TARGET_CFLAGS+=(-march=rv32imac_zicsr_zifencei)
         TARGET_INCLUDES+=(
@@ -593,9 +595,9 @@ echo "║  FAP Build: $APP_NAME ($FAP_FILENAME)           "
 echo "╚══════════════════════════════════════════════════╝"
 
 for target_line in "${TARGETS[@]}"; do
-    read -r BOARD IDF_TARGET TOOLCHAIN FW_BUILD_DIR <<< "$target_line"
+    read -r BOARD IDF_TARGET TOOLCHAIN FW_BUILD_DIR BOARD_HEADER <<< "$target_line"
     [ -n "$FAP_BOARD" ] && [ "$BOARD" != "$FAP_BOARD" ] && continue
-    build_for_target "$BOARD" "$IDF_TARGET" "$TOOLCHAIN" "$FW_BUILD_DIR"
+    build_for_target "$BOARD" "$IDF_TARGET" "$TOOLCHAIN" "$FW_BUILD_DIR" "$BOARD_HEADER"
 done
 
 # ── Embedded plugins (fal_embedded) ─────────────────────────────────
